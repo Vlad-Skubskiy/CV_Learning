@@ -1,0 +1,11 @@
+
+.venv/
+env/
+
+data/
+*.jpg
+*.png
+*.jpeg
+
+__pycache__/
+.ipynb_checkpoints/
