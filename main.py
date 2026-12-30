@@ -3,6 +3,21 @@ import torch
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
-train_data = datasets.MNIST(root="data", train=True, download=True, transform=transforms.ToTensor())
-train_data.shape
-train_loader = DataLoader(train_data, batch_size=64, shuffle=True)
+class SimpleCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(1, 16, 3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1),
+            nn.ReLU(inplace=True),
+            nn.MaxPool2d(2),
+            nn.Flatten(),   
+            nn.Linear(1568, 10)
+        )
+
+
+    def forward(self, x: torch.tensor):
+        x = self.features(x)
+        return x
