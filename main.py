@@ -27,7 +27,7 @@ model = SimpleCNN()
 train_data = datasets.MNIST(root="data", train=True, download=True, transform=transforms.ToTensor())
 train_loader = DataLoader(train_data, batch_size=32, shuffle=True)
 loss_fn = nn.CrossEntropyLoss()
-optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
 images, labels = next(iter(train_loader))
 
 for epoch in range(10):
@@ -45,13 +45,15 @@ import numpy as np
 test_data = datasets.MNIST(root="data", train=False, download=True, transform=transforms.ToTensor())
 test_loader = DataLoader(test_data, batch_size=254, shuffle=False)
 
-def evaluate(test_loader):
+def evaluate(model, test_loader):
     model.eval()
+    correct, total = 0, 0
     with torch.no_grad():
         for image, label in test_loader:
-            logits = model(image)
+            logits = model.forward(image)
             pred_class = logits.argmax(dim=1)
-            accuracy = (pred_class == label).float().mean().item()
-            return accuracy
+            correct += (pred_class == label).sum().item()
+            total += label.size(0)
+        return correct / total
 
-print(evaluate(test_loader))
+print(evaluate(model, test_loader))
